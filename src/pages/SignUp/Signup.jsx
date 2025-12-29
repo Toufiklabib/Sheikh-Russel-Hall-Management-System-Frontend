@@ -12,6 +12,8 @@ import useVerifyAdmin from '../../hooks/useVerifyAdmin';
 
 const Signup = () => {
 
+
+
   const axiosPublic = useAxiosPublic();
   const { createUser, userprofile, Verification, logout } = useContext(AuthContext);
 
@@ -31,73 +33,76 @@ const Signup = () => {
   const [verifyEmail] = useVerifyAdmin();
 
   const onSubmit = async (data) => {
+    try {
+      // Upload image to ImgBB
+      const imgHostApi = `https://api.imgbb.com/1/upload?key=85fa33110772836158bad27b542332d8`
+      const imgFile = { image: data.image[0] }
 
+      const res = await axiosPublic.post(imgHostApi, imgFile, {
+        headers: {
+          "Content-Type": "multipart/form-data"
+        }
+      })
 
-    const imgHostApi = `https://api.imgbb.com/1/upload?key=85fa33110772836158bad27b542332d8`
-
-    const imgFile = { image: data.image[0] }
-    const res = await axiosPublic.post(imgHostApi, imgFile, {
-      headers: {
-        "Content-Type": "multipart/form-data"
+      if (!res.data.success) {
+        throw new Error("Image upload failed");
       }
-    })
 
-
-    console.log(res.data.data.display_url);
-
-
-
-    if (verifyEmail.find(item => item.email === data.email)) {
-      createUser(data.email, data.password)
-        .then(result => {
+      // Check if email is verified/authorized
+      if (verifyEmail.find(item => item.email === data.email)) {
+        try {
+          const result = await createUser(data.email, data.password);
           const user = result.user;
           console.log(user);
+
+          // Send verification email
           Verification();
-          userprofile(data.name, res.data.data.display_url)
-            .then(() => {
 
-              const userInfo = {
-                name: data.name,
-                email: data.email,
+          // Update user profile
+          await userprofile(data.name, res.data.data.display_url);
 
-              }
+          // Save user info to database
+          const userInfo = {
+            name: data.name,
+            email: data.email,
+          }
 
-              axiosPublic.post('/users', userInfo)
+          const userRes = await axiosPublic.post('/users', userInfo);
 
-                .then(res => {
-                  if (res.data.insertedId) {
-                    Swal.fire({
-                      title: "User Create Successfully!",
-                      text: "You clicked the button!",
-                      icon: "success"
-                    });
-                    reset();
-                    logout();
-                    navigate('/login');
-                  }
-                })
-
-
-            })
-            .catch((error) => {
-              console.log(error);
-              Setsignerror(error);
-            })
-
-
-        })
-    }
-    else {
-      reset();
+          if (userRes.data.insertedId) {
+            Swal.fire({
+              title: "Account Created Successfully!",
+              text: "Please check your email for verification.",
+              icon: "success"
+            });
+            reset();
+            logout();
+            navigate('/login');
+          }
+        } catch (error) {
+          console.error("User creation error:", error);
+          Swal.fire({
+            icon: "error",
+            title: "Signup Failed!",
+            text: error.message || "Failed to create account. Please try again.",
+          });
+        }
+      } else {
+        reset();
+        Swal.fire({
+          icon: "error",
+          title: "Unauthorized Email!",
+          text: "You do not have permission to register. Please contact admin.",
+        });
+      }
+    } catch (error) {
+      console.error("Signup error:", error);
       Swal.fire({
         icon: "error",
-        title: "Oops...",
-        text: "You do not have permission to view this website ! ",
-
+        title: "Error!",
+        text: error.message || "Something went wrong. Please try again.",
       });
-
     }
-
   };
 
 
@@ -141,7 +146,7 @@ const Signup = () => {
                   <span className="label-text font-semibold ">UploadPhoto</span>
                 </label>
                 <input type="file" {...register("image", { required: true })} placeholder="Select Image: " className="file-input file-input-bordered w-full max-w-xs" />
-                {errors.image && <span className='text-red-500' >Email Field is required</span>}
+                {errors.image && <span className='text-red-500' >Image is required</span>}
               </div>
               <div className="form-control">
                 <label className="label">

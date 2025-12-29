@@ -1,16 +1,14 @@
 import { CardElement, useElements, useStripe } from '@stripe/react-stripe-js';
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import useAxios from '../../hooks/useAxios';
 import useCartdata from '../../hooks/useCartdata';
-import easyinvoice from 'easyinvoice';
 
-import useAuth from '../../hooks/useAuth';
-import Swal from 'sweetalert2';
-import logo from '../../assets/Images/menu Item/ju_logo.png'
 import { useNavigate } from 'react-router-dom';
+import Swal from 'sweetalert2';
+import useAuth from '../../hooks/useAuth';
 const Checkoutfrom = () => {
   const [error, setError] = useState('');
- 
+
   const stripe = useStripe();
   const elements = useElements();
   const navigate = useNavigate();
@@ -21,7 +19,7 @@ const Checkoutfrom = () => {
 
   const [clientSecret, SetClientSecret] = useState('');
 
-  
+
 
   const totalSum = cart.reduce((previousValue, currentItem) => {
     return previousValue + currentItem.price;
@@ -103,58 +101,6 @@ const Checkoutfrom = () => {
           status: 'pending',
 
         }
-
-        var data = {
-          apiKey: "free", 
-          mode: "development", 
-          images: {
-            
-            logo: "https://public.budgetinvoice.com/img/logo_en_original.png",
-             
-          },
-          // Your own data
-          sender: {
-            company: "Sheikh Russel Hall",
-            address: "Savar Dhaka",
-            zip: "12000",
-            city: "Dhaka",
-            country: "Bnagladesh"
-          },
-         
-          client: {
-              company: `${user.displayName}`,
-              address: "Savar Dhaka",
-              zip: "12000",
-              city: "Dhaka",
-              country: "Bnagladesh"
-           
-          },
-          information: {
-            TransactionId: `${paymentIntent.id}`,
-            date: `${new Date().getDate()}`,
-            dueDate: `${new Date().getDate() + 1 }`, 
-          },
-         
-          products: cart ,
-         
-        
-          settings: {
-              currency: "BDT", 
-             
-          },
-          
-          translate: {
-             
-          },
-      
-        
-      };
-
-        easyinvoice.createInvoice(data, function (result) {
-          
-          console.log('PDF base64 string: ', result.pdf);
-          easyinvoice.download(`${user.displayName} Invoice`);
-      });
 
 
         const res = await axiosLink.post('/payments', payment)

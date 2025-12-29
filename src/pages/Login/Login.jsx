@@ -27,7 +27,9 @@ const Login = () => {
         const user = result.user;
         console.log(user);
         Swal.fire({
-          title: "Successfully Login....",
+          title: "Successfully Login!",
+          text: "Welcome back!",
+          icon: "success",
           showClass: {
             popup: `
             animate__animated
@@ -46,6 +48,14 @@ const Login = () => {
         navigate(address, { replace: true });
 
       })
+      .catch((error) => {
+        console.error("Login error:", error);
+        Swal.fire({
+          icon: "error",
+          title: "Login Failed!",
+          text: "Invalid email or password. Please try again.",
+        });
+      })
   }
 
 
@@ -62,7 +72,7 @@ const Login = () => {
 
         <div className="hero-content flex-col lg:flex-row-reverse gap-10  ">
 
-          <div className="card shrink-0 w-full max-w-sm shadow-2xl bg-base-100 w-1/2">
+          <div className="card shrink-0 w-full max-w-sm shadow-2xl bg-base-100">
 
             <form onSubmit={handelLogin} className="card-body">
 

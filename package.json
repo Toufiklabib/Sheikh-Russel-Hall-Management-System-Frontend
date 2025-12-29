@@ -12,7 +12,6 @@
     "@testing-library/user-event": "^13.5.0",
     "axios": "^1.6.8",
     "buffer": "^6.0.3",
-    "easyinvoice": "^3.0.47",
     "firebase": "^10.11.1",
     "htmlparser2": "^9.1.0",
     "react": "^18.2.0",

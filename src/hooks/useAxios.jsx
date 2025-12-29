@@ -3,31 +3,30 @@ import { useNavigate } from "react-router-dom";
 import useAuth from "./useAuth";
 
 
- const axiosSecure =axios.create({
-    baseURL: 'http://localhost:5000'
+const axiosSecure = axios.create({
+   baseURL: 'https://sheikh-russel-hall-management-system.onrender.com'
 })
 
 const useAxios = () => {
    const navigate = useNavigate();
-   const  {logout} =useAuth();
-   axiosSecure.interceptors.request.use((config)=>{
+   const { logout } = useAuth();
+   axiosSecure.interceptors.request.use((config) => {
 
       const token = localStorage.getItem('access-token');
       config.headers.authorization = `Bearer ${token}`;
-       return config;
-   }, async (error) =>{
+      return config;
+   }, async (error) => {
       return Promise.reject(error);
-   } );
+   });
 
-   axiosSecure.interceptors.response.use((response)=>{
+   axiosSecure.interceptors.response.use((response) => {
       return response
-   }, async (error)=>{
+   }, async (error) => {
       const status = error.response.status;
-      if(status === 401 || status === 403 )
-         { 
-            await logout();
-             navigate('/login');
-         }
+      if (status === 401 || status === 403) {
+         await logout();
+         navigate('/login');
+      }
       return Promise.reject(error);
    })
 

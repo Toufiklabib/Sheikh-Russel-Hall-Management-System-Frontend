@@ -5,12 +5,12 @@ import axios from "axios";
 
 
 const instance = axios.create({
-    baseURL: 'http://localhost:5000',
-  
-  });
+  baseURL: 'https://sheikh-russel-hall-management-system.onrender.com',
+
+});
 
 const useAxiosPublic = () => {
-     return instance;
+  return instance;
 };
 
 export default useAxiosPublic;
